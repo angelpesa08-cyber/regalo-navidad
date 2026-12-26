@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestra Serie — Especial de Navidad</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --red: #e50914;
+      --card: #222;
+      --text: #fff;
+      --muted: #b3b3b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 24px; background: rgba(0,0,0,0.85); position: sticky; top: 0; z-index: 10;
+    }
+    .logo { color: var(--red); font-weight: 900; letter-spacing: 2px; font-size: 1.25rem; }
+    .hero {
+      position: relative; min-height: 62vh; display: flex; align-items: flex-end;
+      padding: 36px 24px;
+      background: linear-gradient(to top, #141414 12%, rgba(20,20,20,0.35)),
+                  url("media/portada.jpg") center/cover no-repeat;
+    }
+    .hero-content { max-width: 560px; }
+    .badge {
+      display: inline-block; background: var(--red); padding: 4px 10px;
+      border-radius: 3px; font-size: 0.75rem; font-weight: bold; margin-bottom: 10px;
+    }
+    h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    p.synopsis { color: #e5e5e5; line-height: 1.5; margin-bottom: 18px; }
+    .btn {
+      background: #fff; color: #000; border: none; padding: 12px 22px;
+      font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 1rem;
+    }
+    .section { padding: 24px; }
+    .section h2 { font-size: 1.2rem; margin-bottom: 14px; }
+    .row {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--card); border-radius: 6px; overflow: hidden;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.03); }
+    .card img { width: 100%; height: 135px; object-fit: cover; display: block; }
+    .card-body { padding: 10px; }
+    .card-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 4px; }
+    .card-sub { color: var(--muted); font-size: 0.82rem; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+      align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #181818; max-width: 560px; width: 100%; border-radius: 8px; overflow: hidden;
+    }
+    .modal-box img { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+    .modal-text { padding: 18px; }
+    .close {
+      float: right; background: none; border: none; color: #fff;
+      font-size: 1.5rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">NUESTRA SERIE</div>
+    <div style="font-size:0.9rem;color:#ccc;">Especial de Navidad</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge">ORIGINAL DE NAVIDAD</div>
+      <h1>Nuestra Historia</h1>
+      <p class="synopsis">
+        Una temporada llena de momentos contigo, risas, viajes y recuerdos que quiero guardar para siempre.
+      </p>
+      <button class="btn" onclick="openEpisode(0)">▶ Ver piloto</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Episodios</h2>
+    <div class="row" id="episodesRow"></div>
+  </section>
+
+  <div class="modal" id="modal" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="close" onclick="closeModal()">&times;</button>
+      <img id="modalImg" src="" alt="" />
+      <div class="modal-text">
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc" style="color:#ccc;margin-top:8px;line-height:1.5;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const episodes = [
+      { title: "Piloto: Donde todo empezó", sub: "Temporada 1 · Ep. 0", img: "media/piloto.jpg", desc: "El capítulo que cambió todo." },
+      { title: "Episodio 1: Primeros recuerdos", sub: "Temporada 1 · Ep. 1", img: "media/ep1.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 2: Risas sin filtro", sub: "Temporada 1 · Ep. 2", img: "media/ep2.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 3: Nuestros planes", sub: "Temporada 1 · Ep. 3", img: "media/ep3.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 4: Días favoritos", sub: "Temporada 1 · Ep. 4", img: "media/ep4.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 5: Cómplices", sub: "Temporada 1 · Ep. 5", img: "media/ep5.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 6: Casi Navidad", sub: "Temporada 1 · Ep. 6", img: "media/ep6.jpg", desc: "Escribe aquí tu dedicatoria para este episodio." },
+      { title: "Episodio 7: Feliz Navidad, amor", sub: "Temporada 1 · Ep. 7", img: "media/ep7.jpg", desc: "Gracias por este año juntos." }
+    ];
+
+    const row = document.getElementById("episodesRow");
+    episodes.forEach((ep, i) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.onclick = () => openEpisode(i);
+      card.innerHTML = `
+        <img src="${ep.img}" alt="${ep.title}" />
+        <div class="card-body">
+          <div class="card-title">${ep.title}</div>
+          <div class="card-sub">${ep.sub}</div>
+        </div>
+      `;
+      row.appendChild(card);
+    });
+
+    function openEpisode(index) {
+      const ep = episodes[index];
+      document.getElementById("modalImg").src = ep.img;
+      document.getElementById("modalTitle").textContent = ep.title;
+      document.getElementById("modalDesc").textContent = ep.desc;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+  </script>
+</body>
+</html>
